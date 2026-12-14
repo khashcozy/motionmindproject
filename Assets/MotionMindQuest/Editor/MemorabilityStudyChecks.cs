@@ -298,6 +298,14 @@ namespace MotionMind.Editor
                     regularBlocks.Concat(llmBlocks) : llmBlocks.Concat(regularBlocks);
                 Check(protocol.blocks.Select(block => block.Label).SequenceEqual(expectedBlocks),
                     "Groups 1–3 must start with regular blocks and groups 4–6 with matching LLM blocks.");
+                if (includeLlm) {
+                    foreach (var source in sourceOrder) {
+                        var regular = protocol.blocks.Single(block => block.source == source && !block.forLlm);
+                        var llm = protocol.blocks.Single(block => block.source == source && block.forLlm);
+                        Check(regular.learningOrder.SequenceEqual(llm.learningOrder),
+                            "Matching " + source + " blocks must use the same learning cue order in group " + group + ".");
+                    }
+                }
                 double now = 0;
                 int trials = 0;
                 int tutorials = 0;

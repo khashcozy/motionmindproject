@@ -125,7 +125,9 @@ namespace MotionMind.Study
                 device = SystemInfo.deviceModel + " / " + Application.platform,
                 responseMethod = "Researcher-triggered animations (Wizard of Oz)", paperDoi = "10.1109/TVCG.2026.3678203",
                 materialsSha256 = materials?.sha256 ?? "", materialsProvenance = materials?.provenance ?? "Missing; pilot placeholders only",
-                orderMethod = "Seeded Fisher-Yates; independently shuffled learning and recall orders per block",
+                orderMethod = protocol.configuration.includeLlmBlocks
+                    ? "Seeded Fisher-Yates. Matching regular and LLM blocks share their learning order. Each block has its own recall shuffle."
+                    : "Seeded Fisher-Yates; independently shuffled learning and recall orders per block",
                 participantRecordingsRelativePath = participantRecordingDirectory == null ? "" : Path.GetRelativePath(directory, participantRecordingDirectory),
                 tutorialPresentation = "ED/XD training presents the assigned video in the headset. The first gesture response is during reinforcement. UD training uses participant-created gestures.",
                 configuration = protocol.configuration, blocks = protocol.blocks, blockLogDirectories = blockFolderNames,

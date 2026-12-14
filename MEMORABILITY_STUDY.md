@@ -57,7 +57,8 @@ reproduction. [Publisher page](https://ieeexplore.ieee.org/document/11457803/) �
 
 Two implementation choices remain to be checked against those original materials:
 
-1. This app uses independent seeded Fisher–Yates orders for learning and recall.
+1. This app uses seeded Fisher–Yates shuffles. Matching regular and LLM blocks share
+   a learning order, and each block has its own recall shuffle.
    The paper specifies block counterbalancing but does not fully specify within-block
    orders. Every actual order is saved in the session metadata.
 2. Tutorials are presented on a video panel inside the headset, including their audio.
@@ -83,8 +84,9 @@ It maps each of the 22 commands to an MP4 in [StudyMaterials/ED](StudyMaterials/
 and another in [StudyMaterials/XD](StudyMaterials/XD). The videos retain their
 supplied filenames. The mapping uses the action name because the source numbering
 differs from Unity's referent IDs. For example, `1_createED.mp4` demonstrates
-Unity referent 15, **Create object**. Regular and LLM blocks share the videos for
-their gesture source.
+Unity referent 15, **Create object**. Each ED and XD block presents the same 22 videos
+in the same order as its LLM counterpart. UD and UD-LLM use the same cue order for
+participant-created gestures.
 
 The supplied ED files for **Destroy yellow cube** (referent 16, `3_destroyED.mp4`)
 and **Select yellow cube** (referent 17, `5_selectED.mp4`) contain identical footage.
@@ -183,9 +185,9 @@ The Memorability Study Operator runs six blocks per participant.
 | 6 | UD-LLM → XD-LLM → ED-LLM → UD → XD → ED |
 
 Every block uses training, reinforcement, the drawing interval and recall. The seed
-sets separate learning and recall orders for each block. The LLM blocks follow the
-same human scoring controls and save footage for manual LLM review. The operator
-records the AI result before advancing from an incorrectly recalled gesture.
+sets one learning order per source and a recall order for each block. The LLM blocks
+follow the same human scoring controls and save footage for manual LLM review. The
+operator records the AI result before advancing from an incorrectly recalled gesture.
 
 The selected **Research Data Directory** contains a participant folder with `UD`, `XD`,
 `ED`, `UD-LLM`, `XD-LLM` and `ED-LLM` subfolders. Each block contains 22 gesture

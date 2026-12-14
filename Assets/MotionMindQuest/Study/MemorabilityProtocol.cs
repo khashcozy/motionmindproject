@@ -109,6 +109,11 @@ namespace MotionMind.Study
                 source = source, forLlm = index >= sources.Length,
                 learningOrder = MakeOrder(random), recallOrder = MakeOrder(random)
             }).ToArray();
+            // Keep the original shuffle draws so saved seeds still reproduce the recall schedules.
+            // Pair the learning orders before moving the LLM blocks to the front for groups 4–6.
+            if (config.includeLlmBlocks)
+                for (int index = 0; index < sources.Length; index++)
+                    blocks[index + sources.Length].learningOrder = (int[])blocks[index].learningOrder.Clone();
             if (config.group > groups.Length)
                 blocks = blocks.Skip(sources.Length).Concat(blocks.Take(sources.Length)).ToArray();
             Phase = StudyPhase.Training;
