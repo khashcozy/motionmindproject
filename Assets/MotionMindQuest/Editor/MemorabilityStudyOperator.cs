@@ -618,6 +618,8 @@ namespace MotionMind.Editor
                 next = study.Recording.ConnectionStatus != "Connected" ? "Wait for Unity to connect to OBS." :
                     study.GestureHandsTracked ? "Have the participant perform the gesture. OBS saves after the hands settle." :
                     "Wait for Quest hand tracking or use the manual recording controls.";
+            else if (protocol.configuration.includeLlmBlocks && study.Recording.CanStart && !study.CanChooseObjectResponse)
+                next = "Select Start Recording. The participant begins at the ding. Select Stop & Save when they finish.";
             else if (protocol.Phase == StudyPhase.Recall && protocol.configuration.recordGestures &&
                 study.Recording.CurrentTrialSavedAttempts.Count == 0 && study.Evaluation == null)
                 next = "Select Start Recording before the gesture, then Stop & Save before scoring recall.";
