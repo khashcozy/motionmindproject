@@ -234,6 +234,8 @@ namespace MotionMind.Study
         MemorabilityProtocol protocol;
         MemorabilityStudyController owner;
         GestureRecordingRecord current;
+        AudioSource recordingStartAudio;
+        AudioClip recordingStartTone;
         double startedAt, lastDuration, lastCheck;
         int ownedStopSequence, checkedSceneSequence, testSceneSequence, failures;
         double nextConnect;
@@ -576,7 +578,29 @@ namespace MotionMind.Study
                 LoseConnection(error);
             }
             Busy = false; lastCheck = Time.realtimeSinceStartupAsDouble;
+            if (error == null && !test && protocol.configuration.includeLlmBlocks) PlayRecordingStartTone();
         }
+
+        void PlayRecordingStartTone()
+        {
+            if (recordingStartAudio == null) {
+                const int sampleRate = 48000;
+                var samples = new float[sampleRate / 4];
+                for (int i = 0; i < samples.Length; i++) {
+                    float seconds = (float)i / sampleRate;
+                    float envelope = Mathf.Min(seconds / 0.005f, 1f) * Mathf.Exp(-seconds * 20f);
+                    samples[i] = envelope * (0.32f * Mathf.Sin(2f * Mathf.PI * 880f * seconds) +
+                        0.12f * Mathf.Sin(2f * Mathf.PI * 1320f * seconds));
+                }
+                recordingStartTone = AudioClip.Create("Recording start ding", samples.Length, 1, sampleRate, false);
+                recordingStartTone.SetData(samples, 0);
+                recordingStartAudio = gameObject.AddComponent<AudioSource>();
+                recordingStartAudio.playOnAwake = false;
+                recordingStartAudio.spatialBlend = 0f;
+            }
+            recordingStartAudio.PlayOneShot(recordingStartTone);
+        }
+
         public void StopAndSave() { if (CanStop) StartCoroutine(StopRoutine()); }
         IEnumerator StopRoutine(bool test = false)
         {
@@ -749,6 +773,7 @@ namespace MotionMind.Study
         }
         void OnDestroy()
         {
+            if (recordingStartTone != null) Destroy(recordingStartTone);
             if (current != null) {
                 current.status = "interrupted"; current.error = "Unity exited; check OBS and original output manually.";
                 try { Write("interrupted"); } catch (Exception error) { Debug.LogError(error); }

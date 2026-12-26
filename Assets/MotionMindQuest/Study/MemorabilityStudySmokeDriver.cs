@@ -142,8 +142,9 @@ namespace MotionMind.Study
                     Check(controller.promptLabel.text == StudyReferents.DisplayPrompt(protocol.ReferentId), "Participant prompt must match the live protocol referent.");
                     Check(!feedback.gameObject.activeSelf && controller.promptLabel.enabled && !controller.CanShowLlmRecallFeedback,
                         "Each cue must start with fresh instructions and no available AI result.");
-                    Check(controller.UseAutomaticGestureRecording == (protocol.Phase == StudyPhase.Training),
-                        "Reinforcement and recall must not stop recordings based on hand-motion quiet time.");
+                    Check(controller.RequiresManualGestureRecording && !controller.UseAutomaticGestureRecording &&
+                        !controller.Recording.Active && !controller.Recording.Busy,
+                        "Every six-block cue must wait for the operator to start recording.");
                     if (protocol.IsTutorialTraining) {
                         int referent = protocol.ReferentId;
                         Check(!controller.CanAdvanceTrial && !controller.CanManualRespond && !controller.Recording.AwaitingAutomaticAttempt,

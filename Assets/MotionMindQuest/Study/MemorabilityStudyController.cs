@@ -22,8 +22,8 @@ namespace MotionMind.Study
         public bool ResponseRecorded { get; private set; }
         public ObsGestureRecording Recording { get; private set; }
         public bool AutomaticGestureRecording { get; set; } = true;
-        public bool RequiresManualGestureRecording => Protocol?.Phase == StudyPhase.Reinforcement ||
-            (Protocol?.Phase == StudyPhase.Recall && Protocol.configuration.includeLlmBlocks);
+        public bool RequiresManualGestureRecording => Protocol?.configuration.includeLlmBlocks == true ||
+            Protocol?.Phase == StudyPhase.Reinforcement;
         public bool UseAutomaticGestureRecording => AutomaticGestureRecording && Protocol != null && !RequiresManualGestureRecording;
         public bool GestureHandsTracked { get; private set; }
         public ManualLlmAssistance ManualLlm { get; private set; }
@@ -582,7 +582,8 @@ namespace MotionMind.Study
                 if (!CanManualRespond || Protocol.Phase != StudyPhase.Training || Protocol.Source != GestureSource.UD || !GestureCreated)
                     throw new InvalidOperationException("Create a UD gesture before redefining it.");
                 GestureCreated = false;
-                if (AutomaticGestureRecording && Protocol.configuration.recordGestures) Recording.RecordAnotherAttempt();
+                if (Protocol.configuration.recordGestures && (Protocol.configuration.includeLlmBlocks || AutomaticGestureRecording))
+                    Recording.RecordAnotherAttempt();
                 ResetGestureMotion();
                 Log.Append("gesture_redefined", Protocol, Now);
                 Log.AppendWoZ("gesture_redefined", Protocol, Now, null, 0, "redefinition_pending");
@@ -715,7 +716,8 @@ namespace MotionMind.Study
                 sphere.GetComponent<Renderer>().enabled = true;
             }
             cube.ResetTrigger("BackToIdle");
-            int cubeAnimationId = StudyReferents.CubeAnimationReferent(Protocol.Source, intentId);
+            int cubeAnimationId = StudyReferents.CubeAnimationReferent(
+                Protocol.Source, Protocol.Phase, Protocol.ReferentId, intentId);
             cube.SetTrigger(StudyReferents.CubeTriggers[cubeAnimationId - 1]);
             if (intentId >= 18) {
                 sphere.ResetTrigger("BackSphereIdle");
@@ -913,7 +915,7 @@ namespace MotionMind.Study
                     Protocol.AdvanceBoundary(Now);
                 }
                 EnterState();
-                if (Protocol.Phase == StudyPhase.Reinforcement && Recording.CanStart) {
+                if (!Protocol.configuration.includeLlmBlocks && Protocol.Phase == StudyPhase.Reinforcement && Recording.CanStart) {
                     Log.Timing("recording_automatically_triggered", "system", Protocol);
                     Recording.StartRecording();
                 }
