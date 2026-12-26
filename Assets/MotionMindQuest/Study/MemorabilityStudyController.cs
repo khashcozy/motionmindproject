@@ -716,7 +716,8 @@ namespace MotionMind.Study
                 sphere.GetComponent<Renderer>().enabled = true;
             }
             cube.ResetTrigger("BackToIdle");
-            int cubeAnimationId = StudyReferents.CubeAnimationReferent(Protocol.Source, intentId);
+            int cubeAnimationId = StudyReferents.CubeAnimationReferent(
+                Protocol.Source, Protocol.Phase, Protocol.ReferentId, intentId);
             cube.SetTrigger(StudyReferents.CubeTriggers[cubeAnimationId - 1]);
             if (intentId >= 18) {
                 sphere.ResetTrigger("BackSphereIdle");

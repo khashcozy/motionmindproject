@@ -181,11 +181,22 @@ namespace MotionMind.Editor
         {
             for (int id = 1; id <= StudyReferents.Prompts.Length; id++) {
                 int expectedXd = id == 9 ? 10 : id == 10 ? 9 : id == 11 ? 12 : id == 12 ? 11 : id;
-                Check(StudyReferents.CubeAnimationReferent(GestureSource.XD, id) == expectedXd &&
-                    StudyReferents.CubeAnimationReferent(GestureSource.ED, id) == id &&
-                    StudyReferents.CubeAnimationReferent(GestureSource.UD, id) == id,
+                Check(StudyReferents.CubeAnimationReferent(GestureSource.XD, StudyPhase.Recall, id, id) == expectedXd,
                     "XD rotation correction must preserve every other object-response mapping.");
+                int expectedEd = id == 12 ? 11 : id;
+                Check(StudyReferents.CubeAnimationReferent(GestureSource.ED, StudyPhase.Reinforcement, id, id) == expectedEd &&
+                    StudyReferents.CubeAnimationReferent(GestureSource.ED, StudyPhase.Recall, id, id) == id,
+                    "Only the ED training rotate-down object response is reversed.");
+                int expectedUdTraining = id == 11 ? 12 : id == 12 ? 11 : id;
+                int expectedUdRecall = id == 10 ? 9 : id == 11 ? 12 : id == 12 ? 11 : id;
+                Check(StudyReferents.CubeAnimationReferent(GestureSource.UD, StudyPhase.Training, id, id) == expectedUdTraining &&
+                    StudyReferents.CubeAnimationReferent(GestureSource.UD, StudyPhase.Reinforcement, id, id) == expectedUdTraining &&
+                    StudyReferents.CubeAnimationReferent(GestureSource.UD, StudyPhase.Recall, id, id) == expectedUdRecall,
+                    "Only the requested UD training and test object responses are reversed.");
             }
+            Check(StudyReferents.CubeAnimationReferent(GestureSource.UD, StudyPhase.Recall, 12, 11) == 11 &&
+                StudyReferents.CubeAnimationReferent(GestureSource.ED, StudyPhase.Reinforcement, 12, 10) == 10,
+                "A different recognized intent must keep its own object response.");
             var sample = new GameObject("Animation check");
             try {
                 var movements = new[] { new Vector3(3, 0, 0), new Vector3(-4.4f, 0, 0),

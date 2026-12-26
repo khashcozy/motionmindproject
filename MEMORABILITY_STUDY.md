@@ -95,7 +95,10 @@ Confirm the intended demonstrations for these two commands before collecting mea
 Researcher headset review identified reversed object-animation directions for the four
 XD rotation cues: **Spin yellow cube left/right** and **Rotate yellow cube up/down**.
 The XD and XD-LLM object responses use the opposite yaw/pitch clips for referents 9–12.
-The written cues, tutorial videos, and ED/UD object responses are unchanged.
+The object response is also reversed for ED training **Rotate yellow cube down**
+(during reinforcement); UD training **Rotate yellow cube down/up**; and UD test
+**Spin yellow cube right** and **Rotate yellow cube down/up**. These follow the
+cue across randomized trial orders. Written cues and tutorial videos are unchanged.
 
 Researcher review found that the supplied ED vertical-movement filenames describe the
 opposite gestures in their footage. The manifest therefore assigns `14_move_downED.mp4`

@@ -230,11 +230,26 @@ namespace MotionMind.Study
             _ => Prompts[id - 1]
         };
 
-        // Researcher headset review found the four yaw/pitch object responses reversed in XD.
-        // ED and UD retain their existing responses; the XD-LLM block shares the XD source.
-        public static int CubeAnimationReferent(GestureSource source, int requestedId) => source == GestureSource.XD ? requestedId switch {
-            9 => 10, 10 => 9, 11 => 12, 12 => 11, _ => requestedId
-        } : requestedId;
+        // Keep the cue and evaluated intent intact; only select the opposite object animation.
+        // ED/XD training object responses occur in reinforcement, after the tutorial video.
+        public static int CubeAnimationReferent(GestureSource source, StudyPhase phase, int targetId, int intentId)
+        {
+            if (source == GestureSource.XD) return OppositeRotation(intentId);
+            if (targetId != intentId) return intentId;
+            if (source == GestureSource.ED && phase == StudyPhase.Reinforcement && targetId == 12)
+                return 11;
+            if (source == GestureSource.UD) {
+                if ((phase == StudyPhase.Training || phase == StudyPhase.Reinforcement) &&
+                    (targetId == 11 || targetId == 12)) return OppositeRotation(intentId);
+                if (phase == StudyPhase.Recall && (targetId == 10 || targetId == 11 || targetId == 12))
+                    return OppositeRotation(intentId);
+            }
+            return intentId;
+        }
+
+        static int OppositeRotation(int id) => id switch {
+            9 => 10, 10 => 9, 11 => 12, 12 => 11, _ => id
+        };
 
         public static readonly string[] CubeTriggers = {
             "MoveToRight", "MoveToLeft", "MoveUp", "MoveDown", "MoveTowards", "MoveAway", "RollClockwise", "RollCounterClockwise",
