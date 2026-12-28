@@ -1,13 +1,13 @@
 MOTIONMIND MEMORABILITY STUDY
 Button inventory
 
-TOTAL: 124 button and menu entries across the study workflows.
+TOTAL: 130 button and menu entries across the study workflows.
 
   Launch and session setup                       9
   OBS and trial recording                       19
   Training, reinforcement, and recall           17
   Numbered object actions                       22
-  Progress, files, and session end               14
+  Progress, files, and session end               20
   Legacy assisted recall, manual LLM             21
   Legacy assisted recall, Instant backend        17
   Quest camera preview                           5
@@ -197,7 +197,7 @@ Code: Assets/MotionMindQuest/Editor/MemorabilityStudyOperator.cs:563
       Assets/MotionMindQuest/Study/MemorabilityProtocol.cs:200
 
 
-5. PROGRESS, FILES, AND SESSION END (14)
+5. PROGRESS, FILES, AND SESSION END (20)
 
 [Operator > Session details and files]
   - Open session folder | Opens the current participant session folder and
@@ -218,8 +218,11 @@ Code: Assets/MotionMindQuest/Editor/MemorabilityStudyOperator.cs:563
     after the drawing timer expires.
   - Instructions read aloud / questions answered → begin recall | Starts
     recall once the headset is ready.
-  - Begin [block name] block | Starts the next scheduled block. The label
-    uses the block's actual name, such as Begin ED-LLM block.
+  - Move to UD, Move to ED, Move to XD, Move to ED-LLM, Move to UD-LLM,
+    Move to XD-LLM | Start the selected unfinished block after recall in a
+    six-block session. Completed blocks are disabled.
+  - Begin [block name] block | Starts the next scheduled block in a
+    three-block session.
 
 [Operator > bottom of the active session]
   - Pause session | Pauses study actions. The drawing timer keeps running.

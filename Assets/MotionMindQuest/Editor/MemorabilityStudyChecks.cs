@@ -20,6 +20,7 @@ namespace MotionMind.Editor
             assertions = 0;
             CheckProtocol();
             CheckSkipToRecall();
+            CheckBlockSelection();
             CheckRecordsAndMaterials();
             CheckBundledTutorials();
             CheckRecordingStorage();
@@ -61,6 +62,40 @@ namespace MotionMind.Editor
                 }
                 Check(protocol.Phase == StudyPhase.Completed, "A session must finish after the last block's recall even after skips.");
             }
+        }
+
+        static void CheckBlockSelection()
+        {
+            var protocol = new MemorabilityProtocol(new StudyConfiguration { participantId = "Block-selection-check" });
+            int[] visitOrder = { 0, 5, 1, 4, 3, 2 };
+            for (int visit = 0; visit < visitOrder.Length; visit++) {
+                int block = visitOrder[visit];
+                Check(protocol.BlockIndex == block && protocol.Phase == StudyPhase.Training && protocol.TrialIndex == 0 &&
+                    protocol.ReferentId == protocol.blocks[block].learningOrder[0] && !protocol.TutorialShown,
+                    "Selecting a block must start with its first assigned training cue.");
+                Reject(() => protocol.MoveToBlock(visitOrder[visitOrder.Length - 1]), "Block selection must wait until recall is complete.");
+                protocol.SkipToRecall();
+                foreach (int referent in protocol.blocks[block].recallOrder) {
+                    Check(protocol.ReferentId == referent, "A selected block must retain its assigned recall order.");
+                    protocol.CompleteResponse(0);
+                }
+
+                Check(Enumerable.Range(0, protocol.blocks.Length).Where(protocol.CanMoveToBlock)
+                    .SequenceEqual(visitOrder.Skip(visit + 1).OrderBy(index => index)),
+                    "Only unfinished blocks must be selectable between blocks.");
+                Reject(() => protocol.MoveToBlock(block), "A completed block must not restart.");
+                if (visit == visitOrder.Length - 1) break;
+
+                int next = visitOrder[visit + 1];
+                Check(protocol.Phase == StudyPhase.BetweenBlocks, "The session must continue while an unfinished block remains.");
+                protocol.SetPaused(true);
+                Reject(() => protocol.MoveToBlock(next), "A paused session must reject block selection.");
+                protocol.SetPaused(false);
+                if (visit == 1) protocol.AdvanceBoundary(0);
+                else protocol.MoveToBlock(next);
+            }
+            Check(protocol.Phase == StudyPhase.Completed && protocol.Responses == 132,
+                "Finishing all six blocks out of order must complete the session with all recall responses recorded.");
         }
 
         static void CheckBundledTutorials()
@@ -187,14 +222,14 @@ namespace MotionMind.Editor
                 Check(StudyReferents.CubeAnimationReferent(GestureSource.ED, StudyPhase.Reinforcement, id, id) == expectedEd &&
                     StudyReferents.CubeAnimationReferent(GestureSource.ED, StudyPhase.Recall, id, id) == id,
                     "Only the ED training rotate-down object response is reversed.");
-                int expectedUdTraining = id == 11 ? 12 : id == 12 ? 11 : id;
-                int expectedUdRecall = id == 10 ? 9 : id == 11 ? 12 : id == 12 ? 11 : id;
+                int expectedUdTraining = id == 9 ? 10 : id == 10 ? 9 : id;
+                int expectedUdRecall = id == 9 ? 10 : id;
                 Check(StudyReferents.CubeAnimationReferent(GestureSource.UD, StudyPhase.Training, id, id) == expectedUdTraining &&
                     StudyReferents.CubeAnimationReferent(GestureSource.UD, StudyPhase.Reinforcement, id, id) == expectedUdTraining &&
                     StudyReferents.CubeAnimationReferent(GestureSource.UD, StudyPhase.Recall, id, id) == expectedUdRecall,
                     "Only the requested UD training and test object responses are reversed.");
             }
-            Check(StudyReferents.CubeAnimationReferent(GestureSource.UD, StudyPhase.Recall, 12, 11) == 11 &&
+            Check(StudyReferents.CubeAnimationReferent(GestureSource.UD, StudyPhase.Recall, 9, 11) == 11 &&
                 StudyReferents.CubeAnimationReferent(GestureSource.ED, StudyPhase.Reinforcement, 12, 10) == 10,
                 "A different recognized intent must keep its own object response.");
             var sample = new GameObject("Animation check");

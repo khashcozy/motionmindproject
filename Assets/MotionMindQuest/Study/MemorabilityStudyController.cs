@@ -48,6 +48,8 @@ namespace MotionMind.Study
         public bool CanAdvanceTrial => Protocol != null && Protocol.HasTrial && !Protocol.Paused && !Recording.BlocksTrial && HeadsetReady && !NeedsLlmRecallFeedback &&
             (Protocol.IsTutorialTraining ? Protocol.TutorialShown && !TutorialPlaying : ResponseRecorded && AnimationFinished);
         public bool CanSkipToRecall => Protocol?.CanSkipToRecall == true && HeadsetReady && !Recording.BlocksTrial && !aborting && !fatalLoggingError;
+        public bool CanMoveToBlock(int blockIndex) => Protocol?.CanMoveToBlock(blockIndex) == true &&
+            HeadsetReady && !Recording.BlocksTrial && !aborting && !fatalLoggingError;
         public bool CanManualRespond => Protocol != null && Protocol.CanRecordResponse && !ResponseRecorded && !PredictedApplied && !AnimationPending && !Recording.BlocksTrial && HeadsetReady &&
             !(Protocol.configuration.condition == "assisted" && Protocol.Phase == StudyPhase.Recall && UnaidedObservation == null) &&
             !(Protocol.configuration.condition == "assisted" && Protocol.Phase == StudyPhase.Recall && AiState == "analyzing");
@@ -919,6 +921,18 @@ namespace MotionMind.Study
                     Log.Timing("recording_automatically_triggered", "system", Protocol);
                     Recording.StartRecording();
                 }
+            });
+        }
+
+        public void MoveToBlock(int blockIndex)
+        {
+            Act(() => {
+                RequireSession();
+                if (!CanMoveToBlock(blockIndex))
+                    throw new InvalidOperationException("To move to an unfinished block, resume with tracking active and finish any OBS recording.");
+                Log.Append("advance_requested", Protocol, Now, Protocol.blocks[blockIndex].Label);
+                Protocol.MoveToBlock(blockIndex);
+                EnterState();
             });
         }
 

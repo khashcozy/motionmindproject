@@ -803,11 +803,25 @@ namespace MotionMind.Editor
                 using (new EditorGUI.DisabledScope(protocol.Paused || remaining > 0))
                     if (GUILayout.Button("Drawing complete → show recall instructions")) Click(study, "drawing_complete_clicked", study.Next);
             }
-            else if (protocol.Phase == StudyPhase.RecallInstructions || protocol.Phase == StudyPhase.BetweenBlocks) {
+            else if (protocol.Phase == StudyPhase.RecallInstructions) {
                 using (new EditorGUI.DisabledScope(protocol.Paused || !study.HeadsetReady))
-                    if (GUILayout.Button(protocol.Phase == StudyPhase.RecallInstructions ? "Instructions read aloud / questions answered → begin recall" :
-                        "Begin " + protocol.blocks[protocol.BlockIndex + 1].Label + " block"))
-                        Click(study, protocol.Phase == StudyPhase.RecallInstructions ? "begin_recall_clicked" : "begin_next_block_clicked", study.Next);
+                    if (GUILayout.Button("Instructions read aloud / questions answered → begin recall"))
+                        Click(study, "begin_recall_clicked", study.Next);
+            }
+            else if (protocol.Phase == StudyPhase.BetweenBlocks) {
+                if (protocol.configuration.includeLlmBlocks) {
+                    for (int index = 0; index < protocol.blocks.Length; index++) {
+                        string label = protocol.blocks[index].Label;
+                        using (new EditorGUI.DisabledScope(!study.CanMoveToBlock(index)))
+                            if (GUILayout.Button("Move to " + label))
+                                Click(study, "move_to_block_clicked", () => study.MoveToBlock(index), label);
+                    }
+                } else {
+                    int nextBlock = protocol.NextBlockIndex;
+                    using (new EditorGUI.DisabledScope(!study.CanMoveToBlock(nextBlock)))
+                        if (GUILayout.Button("Begin " + protocol.blocks[nextBlock].Label + " block"))
+                            Click(study, "begin_next_block_clicked", study.Next);
+                }
             }
             if (protocol.Phase == StudyPhase.Completed || protocol.Phase == StudyPhase.Aborted) {
                 EditorGUILayout.HelpBox("Session ended. Preserve the session folder and external recording. Use the recall-coding.csv in each block folder to code that block. Stop and restart Play for another participant.", MessageType.Info);

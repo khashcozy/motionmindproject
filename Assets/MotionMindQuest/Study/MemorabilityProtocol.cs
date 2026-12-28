@@ -44,6 +44,7 @@ namespace MotionMind.Study
         public const int FullStudyGroupCount = 6;
         public readonly StudyConfiguration configuration;
         public readonly BlockSchedule[] blocks;
+        readonly bool[] completedBlocks;
         public StudyPhase Phase { get; private set; }
         public int BlockIndex { get; private set; }
         public int TrialIndex { get; private set; }
@@ -59,6 +60,7 @@ namespace MotionMind.Study
         public bool IsTutorialTraining => Phase == StudyPhase.Training && Source != GestureSource.UD;
         public bool CanSkipToRecall => configuration.includeLlmBlocks && !Paused &&
             (Phase == StudyPhase.Training || Phase == StudyPhase.Reinforcement);
+        public int NextBlockIndex => Array.IndexOf(completedBlocks, false);
         public int ReferentId => !HasTrial ? 0 : (Phase == StudyPhase.Recall ? blocks[BlockIndex].recallOrder : blocks[BlockIndex].learningOrder)[TrialIndex];
 
         public MemorabilityProtocol(StudyConfiguration config)
@@ -116,6 +118,7 @@ namespace MotionMind.Study
                     blocks[index + sources.Length].learningOrder = (int[])blocks[index].learningOrder.Clone();
             if (config.group > groups.Length)
                 blocks = blocks.Skip(sources.Length).Concat(blocks.Take(sources.Length)).ToArray();
+            completedBlocks = new bool[blocks.Length];
             Phase = StudyPhase.Training;
         }
 
@@ -155,7 +158,8 @@ namespace MotionMind.Study
                 TrialIndex++;
                 if (TrialIndex == 22) {
                     TrialIndex = 0;
-                    Phase = BlockIndex == blocks.Length - 1 ? StudyPhase.Completed : StudyPhase.BetweenBlocks;
+                    completedBlocks[BlockIndex] = true;
+                    Phase = NextBlockIndex == -1 ? StudyPhase.Completed : StudyPhase.BetweenBlocks;
                 }
             }
         }
@@ -171,6 +175,18 @@ namespace MotionMind.Study
             Phase = StudyPhase.Recall;
         }
 
+        public bool CanMoveToBlock(int blockIndex) => Phase == StudyPhase.BetweenBlocks && !Paused &&
+            blockIndex >= 0 && blockIndex < blocks.Length && !completedBlocks[blockIndex];
+
+        public void MoveToBlock(int blockIndex)
+        {
+            if (!CanMoveToBlock(blockIndex))
+                throw new InvalidOperationException("Choose an unfinished block after completing the current block.");
+            BlockIndex = blockIndex;
+            Phase = StudyPhase.Training;
+            TutorialShown = false;
+        }
+
         public void AdvanceBoundary(double now)
         {
             RequireActive();
@@ -183,7 +199,7 @@ namespace MotionMind.Study
                 Phase = StudyPhase.RecallInstructions;
             }
             else if (Phase == StudyPhase.RecallInstructions) Phase = StudyPhase.Recall;
-            else if (Phase == StudyPhase.BetweenBlocks) { BlockIndex++; Phase = StudyPhase.Training; TutorialShown = false; }
+            else if (Phase == StudyPhase.BetweenBlocks) MoveToBlock(NextBlockIndex);
             else throw new InvalidOperationException("Complete the current gesture response before continuing.");
         }
 
@@ -240,8 +256,8 @@ namespace MotionMind.Study
                 return 11;
             if (source == GestureSource.UD) {
                 if ((phase == StudyPhase.Training || phase == StudyPhase.Reinforcement) &&
-                    (targetId == 11 || targetId == 12)) return OppositeRotation(intentId);
-                if (phase == StudyPhase.Recall && (targetId == 10 || targetId == 11 || targetId == 12))
+                    (targetId == 9 || targetId == 10)) return OppositeRotation(intentId);
+                if (phase == StudyPhase.Recall && targetId == 9)
                     return OppositeRotation(intentId);
             }
             return intentId;

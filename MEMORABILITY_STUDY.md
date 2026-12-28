@@ -95,10 +95,10 @@ Confirm the intended demonstrations for these two commands before collecting mea
 Researcher headset review identified reversed object-animation directions for the four
 XD rotation cues: **Spin yellow cube left/right** and **Rotate yellow cube up/down**.
 The XD and XD-LLM object responses use the opposite yaw/pitch clips for referents 9–12.
-The object response is also reversed for ED training **Rotate yellow cube down**
-(during reinforcement); UD training **Rotate yellow cube down/up**; and UD test
-**Spin yellow cube right** and **Rotate yellow cube down/up**. These follow the
-cue across randomized trial orders. Written cues and tutorial videos are unchanged.
+ED training uses the opposite pitch clip for **Rotate yellow cube down** during
+reinforcement. UD and UD-LLM use the opposite yaw clips for **Spin yellow cube
+left/right** during training and reinforcement, and for **Spin yellow cube left**
+during test. These mappings follow the cue across randomized trial orders.
 
 Researcher review found that the supplied ED vertical-movement filenames describe the
 opposite gestures in their footage. The manifest therefore assigns `14_move_downED.mp4`
@@ -159,7 +159,10 @@ with the study records because hashing the manifest does not hash the video byte
     draws their favourite animal. The operator sees the timer. The app prevents early
     entry into recall; it does not automatically begin trials when the alarm sounds.
 11. Restore the headset, show/read recall instructions, resolve questions, and begin
-    recall. Tutorials are unavailable in recall. Continue to the next block when done.
+    recall. After completing recall, use **Move to UD**, **Move to ED**, **Move to XD**,
+    **Move to ED-LLM**, **Move to UD-LLM**, or **Move to XD-LLM** to start an unfinished
+    block. Completed blocks are disabled. Up Arrow starts the first unfinished block in
+    the assigned order. The session ends after all six blocks are complete.
 12. Preserve the session folder and its matching external recording. Stop and restart
     Play for a new participant. Use a new session rather than attempting to resume a
     crashed run; interruption/abort events distinguish incomplete records.
@@ -173,6 +176,13 @@ practice scene. Practice with fixed gestures before a measured session can prime
 participant's gesture choices; match any familiarization to the agreed protocol.
 
 ## Data and scoring
+
+To review the object movements on a desktop, open **Tools → MotionMind → Preview
+Study Object Movements**. Pick a block, **Training** or **Test**, and a cue, then
+select **Play movement** or drag the time slider. The window plays the animation
+for the requested action. For ED and XD, the training view shows the object
+response from reinforcement. The preview runs without a headset, OBS, or a
+participant session.
 
 The Memorability Study Operator runs six blocks per participant.
 
